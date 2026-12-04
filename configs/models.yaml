@@ -1,0 +1,23 @@
+# Source FP16 files and the formats derived from them.
+# Every quantized file is produced from the FP16 file by the pinned
+# llama-quantize binary, so all formats share one checkpoint and one tool.
+
+quantize_formats: [Q8_0, Q6_K, Q4_K_S]
+
+models:
+  # Debugging model only. Never reported as a result.
+  qwen2.5-1.5b:
+    repo: Qwen/Qwen2.5-1.5B-Instruct-GGUF
+    revision: 91cad51170dc346986eccefdc2dd33a9da36ead9
+    fp16_files:
+      - qwen2.5-1.5b-instruct-fp16.gguf
+
+  # Study model. Prepared on the rented GPU machine with the same script.
+  qwen2.5-7b:
+    repo: Qwen/Qwen2.5-7B-Instruct-GGUF
+    revision: bb5d59e06d9551d752d08b292a50eb208b07ab1f
+    fp16_files:
+      - qwen2.5-7b-instruct-fp16-00001-of-00004.gguf
+      - qwen2.5-7b-instruct-fp16-00002-of-00004.gguf
+      - qwen2.5-7b-instruct-fp16-00003-of-00004.gguf
+      - qwen2.5-7b-instruct-fp16-00004-of-00004.gguf

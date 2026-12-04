@@ -1,0 +1,38 @@
+# G3 pilot on the rented 24 GB GPU (docs/plans/2026-12-04-g3-pilot-runlist.md).
+# Development tasks only. 500 generated + 1,150 scored episodes.
+# Smoke first:  python -m ror.run configs/pilot_7b.yaml --smoke 5
+# Then:         python -m ror.run configs/pilot_7b.yaml
+
+defaults:
+  model: qwen2.5-7b
+  group: single_turn
+  split: dev
+  temperature: 0.7      # proposal 3.2
+  max_tokens: 2048      # primary cap H (proposal 3.3)
+  rescore_mode: batched # decision A2
+  backend:
+    n_ctx: 3072         # longest single-turn prompt is 770 tokens + 2048 cap
+    n_batch: 512
+    n_ubatch: 512
+    n_gpu_layers: -1
+
+runs:
+  # 1. Logs. FP16 is the logging policy; the others are live runs of each target.
+  - {run_id: g3-gen-fp16, kind: generate, format: FP16, n_episodes: 200, sampling_seed: 101}
+  - {run_id: g3-gen-q8_0, kind: generate, format: Q8_0, n_episodes: 100, sampling_seed: 102}
+  - {run_id: g3-gen-q6_k, kind: generate, format: Q6_K, n_episodes: 100, sampling_seed: 103}
+  - {run_id: g3-gen-q4_k_s, kind: generate, format: Q4_K_S, n_episodes: 100, sampling_seed: 104}
+  # 2. Every format rescores FP16's logs. FP16 on itself is the placebo (A11).
+  - {run_id: g3-score-fp16-on-fp16, kind: score, format: FP16, source_run: g3-gen-fp16}
+  - {run_id: g3-score-q8_0-on-fp16, kind: score, format: Q8_0, source_run: g3-gen-fp16}
+  - {run_id: g3-score-q6_k-on-fp16, kind: score, format: Q6_K, source_run: g3-gen-fp16}
+  - {run_id: g3-score-q4_k_s-on-fp16, kind: score, format: Q4_K_S, source_run: g3-gen-fp16}
+  # 3. Self drift (A3): each quantized format rescores its own episodes.
+  - {run_id: g3-self-q8_0, kind: score, format: Q8_0, source_run: g3-gen-q8_0, max_episodes: 50}
+  - {run_id: g3-self-q6_k, kind: score, format: Q6_K, source_run: g3-gen-q6_k, max_episodes: 50}
+  - {run_id: g3-self-q4_k_s, kind: score, format: Q4_K_S, source_run: g3-gen-q4_k_s, max_episodes: 50}
+  # 4. Finding 1 on this hardware: Q4 exact (generation layout) vs batched on the same logs.
+  - {run_id: g3-score-q4_k_s-on-fp16-exact, kind: score, format: Q4_K_S, source_run: g3-gen-fp16, rescore_mode: exact, max_episodes: 50}
+  # 5. G2: exact rescoring must reproduce generation (1e-4 per token, 1e-2 per episode).
+  - {run_id: g3-self-exact-fp16, kind: score, format: FP16, source_run: g3-gen-fp16, rescore_mode: exact, max_episodes: 50}
+  - {run_id: g3-self-exact-q4_k_s, kind: score, format: Q4_K_S, source_run: g3-gen-q4_k_s, rescore_mode: exact, max_episodes: 50}

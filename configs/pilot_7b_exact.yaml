@@ -1,0 +1,29 @@
+# G3 addendum, run ONLY if the pilot report says decision A3 fails
+# (self drift not below 1/10 of the real spread). Pre-declared on 2026-12-04.
+# The generate runs are the same as in pilot_7b.yaml and are skipped as already done.
+# Run:     python -m ror.run configs/pilot_7b_exact.yaml
+# Report:  python analysis/pilot_report.py configs/pilot_7b_exact.yaml
+
+defaults:
+  model: qwen2.5-7b
+  group: single_turn
+  split: dev
+  temperature: 0.7      # proposal 3.2
+  max_tokens: 2048      # primary cap H (proposal 3.3)
+  rescore_mode: exact   # decision A3 fallback
+  backend:
+    n_ctx: 3072         # longest single-turn prompt is 770 tokens + 2048 cap
+    n_batch: 512
+    n_ubatch: 512
+    n_gpu_layers: -1
+
+runs:
+  - {run_id: g3-gen-fp16, kind: generate, format: FP16, n_episodes: 200, sampling_seed: 101}
+  - {run_id: g3-gen-q8_0, kind: generate, format: Q8_0, n_episodes: 100, sampling_seed: 102}
+  - {run_id: g3-gen-q6_k, kind: generate, format: Q6_K, n_episodes: 100, sampling_seed: 103}
+  - {run_id: g3-gen-q4_k_s, kind: generate, format: Q4_K_S, n_episodes: 100, sampling_seed: 104}
+  # Every format rescores FP16's logs in generation's layout.
+  - {run_id: g3-exact-fp16-on-fp16, kind: score, format: FP16, source_run: g3-gen-fp16}
+  - {run_id: g3-exact-q8_0-on-fp16, kind: score, format: Q8_0, source_run: g3-gen-fp16}
+  - {run_id: g3-exact-q6_k-on-fp16, kind: score, format: Q6_K, source_run: g3-gen-fp16}
+  - {run_id: g3-exact-q4_k_s-on-fp16, kind: score, format: Q4_K_S, source_run: g3-gen-fp16}

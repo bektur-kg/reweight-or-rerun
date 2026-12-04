@@ -1,0 +1,30 @@
+{
+  "qwen2.5-1.5b-FP16": {
+    "file": "qwen2.5-1.5b/qwen2.5-1.5b-instruct-fp16.gguf",
+    "format": "FP16",
+    "sha256": "fc89e330deb3fd8fa560f1c0f35a1e2b8da96d59e13445559ed190307a6f5649",
+    "size_bytes": 3560416288,
+    "source": "Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9"
+  },
+  "qwen2.5-1.5b-Q4_K_S": {
+    "file": "qwen2.5-1.5b/qwen2.5-1.5b-Q4_K_S.gguf",
+    "format": "Q4_K_S",
+    "sha256": "eee0176b86f95aff2e794f88c13b613a47c13380131ccdf926de8d650e6402d2",
+    "size_bytes": 1071584800,
+    "source": "llama-quantize from Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9"
+  },
+  "qwen2.5-1.5b-Q6_K": {
+    "file": "qwen2.5-1.5b/qwen2.5-1.5b-Q6_K.gguf",
+    "format": "Q6_K",
+    "sha256": "c6bc806dd29f9dd3f32e320d90cd6f3facf94f2bdff0b13fc8311113a7f354d1",
+    "size_bytes": 1464178720,
+    "source": "llama-quantize from Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9"
+  },
+  "qwen2.5-1.5b-Q8_0": {
+    "file": "qwen2.5-1.5b/qwen2.5-1.5b-Q8_0.gguf",
+    "format": "Q8_0",
+    "sha256": "bcbdf6b481ca6cd7197c80516b621da3238dc51d703062e0667b71c6aa08676a",
+    "size_bytes": 1894532128,
+    "source": "llama-quantize from Qwen/Qwen2.5-1.5B-Instruct-GGUF@91cad51170dc346986eccefdc2dd33a9da36ead9"
+  }
+}
