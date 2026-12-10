@@ -14,5 +14,7 @@ runs/*/scores.jsonl
 
 # Debugging-model dry runs and smoke runs are never reported.
 runs/dry15-*/
+runs/lab15-*/
 runs/*-smoke/
 analysis/out/dry15/
+analysis/out/lab15/

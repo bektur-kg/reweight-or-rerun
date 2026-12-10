@@ -13,4 +13,4 @@ CMAKE_ARGS="-DGGML_METAL=OFF" .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest -q
 ```
 
-For the CUDA build on the university PC see `docs/setup-cuda.md`.
+For the lab PC (GTX 1660 Super, CUDA) see `docs/setup-cuda.md`: setup, the 1.5B rehearsal and the 7B pilot (`configs/labpc_*.yaml`).

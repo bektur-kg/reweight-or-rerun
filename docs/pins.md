@@ -6,7 +6,7 @@ Everything a result depends on, with the exact version. Change a pin only on pur
 |---|---|---|
 | Python | 3.14.7 (MacBook) | `python3 --version` |
 | Python packages | `requirements.txt` | `pip freeze` on 2026-11-17 |
-| llama-cpp-python | 0.3.37 | built from source, `CMAKE_ARGS="-DGGML_METAL=OFF"` (CPU only) |
+| llama-cpp-python | 0.3.37 | built from source on the MacBook. Note (2026-12-10): despite `CMAKE_ARGS="-DGGML_METAL=OFF"`, the installed build contains the Metal backend (`libggml-metal.dylib`). With `n_gpu_layers: 0`, as in every MacBook run, it is not used (Metal compute buffer 0 MiB, checked on the 1.5B Q4_K_S file on 2026-12-10), so the MacBook results are CPU results. On the lab PC: built with CUDA, see `setup-cuda.md` |
 | llama.cpp | `a956a852c9c8bc1fb07206364838ddef299178c0` | the commit vendored by llama-cpp-python v0.3.37 (GitHub API, `vendor/llama.cpp` at tag `v0.3.37`) |
 | llama-quantize | built from the llama.cpp commit above | see below |
 | BFCL (gorilla) | `6ea57973c7a6097fd7c5915698c54c17c5b1b6c8` (23 Mar 2026), data files `BFCL_v4_*` | `git clone --depth 1` on 2026-11-17 |

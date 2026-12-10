@@ -1,0 +1,59 @@
+# G3 pilot on the lab PC (GTX 1660 Super, 6 GB VRAM, 32 GB RAM) instead of a rented
+# 24 GB GPU. Decided 2026-12-10: no cloud spending before the pre-defence.
+# Same runs and episode counts as configs/pilot_7b.yaml; only the GPU layer split and
+# the run-ID prefix (g3lab) differ, so these results never mix with a later cloud run.
+#
+# Only Q4_K_S fits fully in 6 GB. FP16, Q8_0 and Q6_K keep some layers on the CPU.
+# Each format uses ONE layer split in every run of this file, so that a format's
+# generation and its exact rescoring do the same arithmetic (G2). The split is part
+# of what "the format" means on this machine and is recorded in every meta.json.
+# Caveat for the report: numbers from mixed CPU/GPU arithmetic are pilot evidence on
+# the lab PC and may not carry over to an all-GPU machine (Finding 1).
+#
+# BEFORE THE FIRST RUN: python scripts/fit_gpu_layers.py --model qwen2.5-7b
+# and replace the four numbers below with what it prints. The values here are
+# estimates (2026-12-10) for 6 GB with the desktop running on the same card.
+#
+# Smoke first:  python -m ror.run configs/labpc_7b.yaml --smoke 3
+# Then:         python -m ror.run configs/labpc_7b.yaml      (inside tmux; resumable)
+# Report:       python analysis/pilot_report.py configs/labpc_7b.yaml   -> analysis/out/g3lab/
+
+gpu_layers:   # from scripts/fit_gpu_layers.py; -1 = every layer on the GPU
+  FP16:   &FP16    {n_gpu_layers: 8}
+  Q8_0:   &Q8_0    {n_gpu_layers: 16}
+  Q6_K:   &Q6_K    {n_gpu_layers: 21}
+  Q4_K_S: &Q4_K_S  {n_gpu_layers: -1}
+
+defaults:
+  model: qwen2.5-7b
+  group: single_turn
+  split: dev
+  temperature: 0.7      # proposal 3.2
+  max_tokens: 2048      # primary cap H (proposal 3.3)
+  rescore_mode: batched # decision A2
+  backend:
+    n_ctx: 3072         # longest single-turn prompt is 770 tokens + 2048 cap
+    n_batch: 512
+    n_ubatch: 512
+    n_gpu_layers: 0     # always overridden per run below
+
+runs:
+  # 1. Logs. FP16 is the logging policy; the others are live runs of each target.
+  - {run_id: g3lab-gen-fp16, kind: generate, format: FP16, n_episodes: 200, sampling_seed: 101, backend: *FP16}
+  - {run_id: g3lab-gen-q8_0, kind: generate, format: Q8_0, n_episodes: 100, sampling_seed: 102, backend: *Q8_0}
+  - {run_id: g3lab-gen-q6_k, kind: generate, format: Q6_K, n_episodes: 100, sampling_seed: 103, backend: *Q6_K}
+  - {run_id: g3lab-gen-q4_k_s, kind: generate, format: Q4_K_S, n_episodes: 100, sampling_seed: 104, backend: *Q4_K_S}
+  # 2. Every format rescores FP16's logs. FP16 on itself is the placebo (A11).
+  - {run_id: g3lab-score-fp16-on-fp16, kind: score, format: FP16, source_run: g3lab-gen-fp16, backend: *FP16}
+  - {run_id: g3lab-score-q8_0-on-fp16, kind: score, format: Q8_0, source_run: g3lab-gen-fp16, backend: *Q8_0}
+  - {run_id: g3lab-score-q6_k-on-fp16, kind: score, format: Q6_K, source_run: g3lab-gen-fp16, backend: *Q6_K}
+  - {run_id: g3lab-score-q4_k_s-on-fp16, kind: score, format: Q4_K_S, source_run: g3lab-gen-fp16, backend: *Q4_K_S}
+  # 3. Self drift (A3): each quantized format rescores its own episodes.
+  - {run_id: g3lab-self-q8_0, kind: score, format: Q8_0, source_run: g3lab-gen-q8_0, max_episodes: 50, backend: *Q8_0}
+  - {run_id: g3lab-self-q6_k, kind: score, format: Q6_K, source_run: g3lab-gen-q6_k, max_episodes: 50, backend: *Q6_K}
+  - {run_id: g3lab-self-q4_k_s, kind: score, format: Q4_K_S, source_run: g3lab-gen-q4_k_s, max_episodes: 50, backend: *Q4_K_S}
+  # 4. Finding 1 on this hardware: Q4 exact (generation layout) vs batched on the same logs.
+  - {run_id: g3lab-score-q4_k_s-on-fp16-exact, kind: score, format: Q4_K_S, source_run: g3lab-gen-fp16, rescore_mode: exact, max_episodes: 50, backend: *Q4_K_S}
+  # 5. G2: exact rescoring must reproduce generation (1e-4 per token, 1e-2 per episode).
+  - {run_id: g3lab-self-exact-fp16, kind: score, format: FP16, source_run: g3lab-gen-fp16, rescore_mode: exact, max_episodes: 50, backend: *FP16}
+  - {run_id: g3lab-self-exact-q4_k_s, kind: score, format: Q4_K_S, source_run: g3lab-gen-q4_k_s, rescore_mode: exact, max_episodes: 50, backend: *Q4_K_S}
