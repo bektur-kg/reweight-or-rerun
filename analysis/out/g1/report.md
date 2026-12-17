@@ -21,6 +21,31 @@ Criterion (ASSISTANT.md Section 7, made precise in decision A16 before the first
 | q4_like | 1600 | IS | 0.654 | +0.0000 | 0.0008 | 0.955 (0.940-0.966) | 0 | yes |
 | q4_like | 1600 | SNIS | 0.654 | +0.0002 | 0.0013 | 0.958 (0.944-0.969) | 0 | yes |
 
+## Amendment A16b: confirmation run (written after the first verdict was seen)
+
+The verdict above follows the rule fixed before the first run and stands. Checks that missed: q8_like, n = 100, IS: coverage 0.929.
+
+Why a confirmation: the band [0.93, 0.97] was applied to 12 coverages at once, each estimated from 1000 repetitions (Monte Carlo sd about 0.7 points). The bias check allowed for that (3 se); the coverage check did not. Amendment A16b, dated 2026-12-17 and committed before this section's numbers existed, repeats exactly the judged cells and rule with 10000 repetitions each (sd about 0.2 points) and a fresh seed (20261218).
+
+### Confirmation verdict: **PASS**
+
+| case | n | method | bias | 3 MC se | coverage (Wilson 95%) | failures | pass |
+|---|---|---|---|---|---|---|---|
+| q8_like | 100 | IS | -0.0001 | 0.0012 | 0.944 (0.939-0.948) | 0 | yes |
+| q8_like | 100 | SNIS | +0.0000 | 0.0012 | 0.940 (0.936-0.945) | 0 | yes |
+| q8_like | 400 | IS | +0.0001 | 0.0006 | 0.947 (0.942-0.951) | 0 | yes |
+| q8_like | 400 | SNIS | +0.0001 | 0.0006 | 0.946 (0.941-0.950) | 0 | yes |
+| q8_like | 1600 | IS | -0.0001 | 0.0003 | 0.950 (0.945-0.954) | 0 | yes |
+| q8_like | 1600 | SNIS | -0.0001 | 0.0003 | 0.950 (0.945-0.954) | 0 | yes |
+| q4_like | 100 | IS | -0.0002 | 0.0010 | 0.950 (0.945-0.954) | 0 | yes |
+| q4_like | 100 | SNIS | +0.0016 | 0.0017 | 0.948 (0.944-0.952) | 0 | yes |
+| q4_like | 400 | IS | -0.0000 | 0.0005 | 0.948 (0.944-0.952) | 0 | yes |
+| q4_like | 400 | SNIS | +0.0005 | 0.0009 | 0.945 (0.940-0.949) | 0 | yes |
+| q4_like | 1600 | IS | -0.0001 | 0.0003 | 0.949 (0.944-0.953) | 0 | yes |
+| q4_like | 1600 | SNIS | -0.0000 | 0.0004 | 0.953 (0.948-0.956) | 0 | yes |
+
+What to take from it, either way: the nominal 95% intervals of IS and SNIS are large-sample approximations and run slightly short at small batches. For q8_like at n = 25 the first run measured coverage IS 0.885, SNIS 0.885, live 0.957. The thesis should report interval coverage next to every small-batch result instead of assuming 95%.
+
 ## Pre-declared predictions for the hard cases
 
 Not part of the pass rule. They were written before the first run and check that reweighting breaks where we expect and that we know what the diagnostics show.
