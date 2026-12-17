@@ -1,7 +1,8 @@
 """Gate G1: do IS and SNIS recover a known answer, and do their 95% intervals cover it?
 
 Usage: PYTHONPATH=src python analysis/g1_toy.py
-Writes analysis/out/g1/: report.md, summary.csv, diagnostics.csv, g1_coverage.png, g1_rmse.png.
+Writes analysis/out/g1/: report.md, summary.csv, diagnostics.csv, confirmation.csv,
+g1_coverage.png, g1_rmse.png.
 
 For every case of the toy world (src/ror/toy_env.py) and every batch size n,
 the script repeats REPS times: draw n FP16 logs, reweight them to Q4 with IS and
@@ -95,6 +96,16 @@ PREDICTIONS = (
     ("H3", "q4_horizon_128: IS and SNIS coverage below 0.80 at every n"),
     ("H4", "horizon: SNIS RMSE at n = 400 grows with L (0 < 8 < 32 < 128)"),
 )
+
+# ---------------------------------------------------------------------------
+# Amendment A16b, written on 2026-12-17 AFTER the first run failed one check
+# (q8_like, n = 100, IS coverage 0.929 against the 0.93 floor; commit 4889686).
+# The band ignored that 12 coverages are judged at once, each with a Monte
+# Carlo sd of 0.7 points. The confirmation keeps the band and the judged cells
+# but uses CONFIRM_REPS repetitions per cell (sd about 0.2 points) and a fresh
+# seed. Both verdicts are reported; the original one is not replaced.
+CONFIRM_SEED = 20261218
+CONFIRM_REPS = 10_000
 # ---------------------------------------------------------------------------
 
 RARE_LOGP = np.log(FP16[5])  # FP16 log probability of the rare correct answer
@@ -247,7 +258,60 @@ def _fmt(x, digits=3):
     return f"{x:.{digits}f}"
 
 
-def _report(summary, diag, verdict_rows, passed, predictions):
+def _confirm():
+    """A16b: the judged cells again, with CONFIRM_REPS repetitions and CONFIRM_SEED."""
+    rng = np.random.default_rng(CONFIRM_SEED)
+    rows = []
+    for name in JUDGED_CASES:
+        for n in JUDGED_SIZES:
+            batches = [_one_batch(CASES[name], n, rng) for _ in range(CONFIRM_REPS)]
+            rows += [r for r in _summarise(CASES[name], n, batches) if r["method"] != "live"]
+            print(f"confirm {name:9s} n={n:5d} done", flush=True)
+    return rows
+
+
+def _confirm_section(summary, verdict_rows, confirm_rows):
+    missed = [r for r in verdict_rows if not _passes(r)]
+    q8_25 = [r for r in summary if r["case"] == "q8_like" and r["n"] == 25]
+    lines = [
+        "",
+        "## Amendment A16b: confirmation run (written after the first verdict was seen)",
+        "",
+        "The verdict above follows the rule fixed before the first run and stands. Checks "
+        "that missed: " + ("; ".join(
+            f"{r['case']}, n = {r['n']}, {r['method']}: coverage {r['coverage']:.3f}"
+            for r in missed) or "none") + ".",
+        "",
+        "Why a confirmation: the band [0.93, 0.97] was applied to 12 coverages at once, each "
+        f"estimated from {REPS} repetitions (Monte Carlo sd about 0.7 points). The bias check "
+        "allowed for that (3 se); the coverage check did not. Amendment A16b, dated 2026-12-17 "
+        "and committed before this section's numbers existed, repeats exactly the judged cells "
+        f"and rule with {CONFIRM_REPS} repetitions each (sd about 0.2 points) and a fresh seed "
+        f"({CONFIRM_SEED}).",
+        "",
+        f"### Confirmation verdict: **{'PASS' if all(map(_passes, confirm_rows)) else 'FAIL'}**",
+        "",
+        "| case | n | method | bias | 3 MC se | coverage (Wilson 95%) | failures | pass |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for r in confirm_rows:
+        lines.append(
+            f"| {r['case']} | {r['n']} | {r['method']} | {r['bias']:+.4f} | {3 * r['mcse']:.4f} | "
+            f"{_fmt(r['coverage'])} ({_fmt(r['coverage_lo'])}-{_fmt(r['coverage_hi'])}) | "
+            f"{r['failures']} | {'yes' if _passes(r) else '**no**'} |")
+    lines += [
+        "",
+        "What to take from it, either way: the nominal 95% intervals of IS and SNIS are "
+        "large-sample approximations and run slightly short at small batches. For q8_like at "
+        "n = 25 the first run measured coverage "
+        + ", ".join(f"{r['method']} {r['coverage']:.3f}" for r in q8_25)
+        + ". The thesis should report interval coverage next to every small-batch result "
+        "instead of assuming 95%.",
+    ]
+    return lines
+
+
+def _report(summary, diag, verdict_rows, passed, predictions, confirm_rows):
     lines = [
         "# Gate G1: toy world report",
         "",
@@ -272,6 +336,7 @@ def _report(summary, diag, verdict_rows, passed, predictions):
             f"| {r['case']} | {r['n']} | {r['method']} | {_fmt(r['truth'])} | {r['bias']:+.4f} | "
             f"{3 * r['mcse']:.4f} | {_fmt(r['coverage'])} ({_fmt(r['coverage_lo'])}-"
             f"{_fmt(r['coverage_hi'])}) | {r['failures']} | {'yes' if _passes(r) else '**no**'} |")
+    lines += _confirm_section(summary, verdict_rows, confirm_rows)
     lines += [
         "",
         "## Pre-declared predictions for the hard cases",
@@ -340,12 +405,15 @@ def main():
                     and r["n"] in JUDGED_SIZES and r["method"] in ("IS", "SNIS")]
     passed = all(_passes(r) for r in verdict_rows)
     predictions = _check_predictions(summary, diag)
+    confirm_rows = _confirm()
 
     _write_csv(OUT / "summary.csv", summary)
     _write_csv(OUT / "diagnostics.csv", diag)
+    _write_csv(OUT / "confirmation.csv", confirm_rows)
     _figures(summary)
-    (OUT / "report.md").write_text(_report(summary, diag, verdict_rows, passed, predictions))
-    print(f"G1 {'PASS' if passed else 'FAIL'}; predictions held: "
+    (OUT / "report.md").write_text(_report(summary, diag, verdict_rows, passed, predictions, confirm_rows))
+    print(f"G1 {'PASS' if passed else 'FAIL'}; confirmation (A16b) "
+          f"{'PASS' if all(map(_passes, confirm_rows)) else 'FAIL'}; predictions held: "
           + ", ".join(f"{k}={'yes' if v else 'no'}" for k, v in predictions.items()))
 
 
