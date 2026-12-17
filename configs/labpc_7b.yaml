@@ -20,8 +20,8 @@
 
 gpu_layers:   # from scripts/fit_gpu_layers.py; -1 = every layer on the GPU
   FP16:   &FP16    {n_gpu_layers: 8}
-  Q8_0:   &Q8_0    {n_gpu_layers: 19}
-  Q6_K:   &Q6_K    {n_gpu_layers: 25}
+  Q8_0:   &Q8_0    {n_gpu_layers: 18}
+  Q6_K:   &Q6_K    {n_gpu_layers: 23}
   Q4_K_S: &Q4_K_S  {n_gpu_layers: -1}
 
 defaults:
