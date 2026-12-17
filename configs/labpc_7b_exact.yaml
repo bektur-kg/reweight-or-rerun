@@ -11,8 +11,8 @@
 
 gpu_layers:   # must equal configs/labpc_7b.yaml
   FP16:   &FP16    {n_gpu_layers: 8}
-  Q8_0:   &Q8_0    {n_gpu_layers: 16}
-  Q6_K:   &Q6_K    {n_gpu_layers: 21}
+  Q8_0:   &Q8_0    {n_gpu_layers: 19}
+  Q6_K:   &Q6_K    {n_gpu_layers: 25}
   Q4_K_S: &Q4_K_S  {n_gpu_layers: -1}
 
 defaults:
