@@ -293,7 +293,10 @@ def main(plan_path: str) -> int:
     has_both = all(0 < row[2] < row[1] for row in live) if live else False
     q_scored = all(f in per_token_by_fmt for f in ("Q8_0", "Q4_K_S"))
     finite = sum(row[4] for row in inv) == 0
-    study_mode = "exact" if switch else "batched"
+    # An all-exact plan is A3's fallback, so it already is the exact study, even though
+    # it has no self runs to recompute A3 from.
+    all_exact = bool(scores) and all(c["rescore_mode"] == "exact" for c in scores)
+    study_mode = "exact" if switch or all_exact else "batched"
     check = [
         [f"G2: FP16 self-rescoring within tolerance in the study's mode ({study_mode})",
          "yes" if study_mode in g2_modes else "no"],
