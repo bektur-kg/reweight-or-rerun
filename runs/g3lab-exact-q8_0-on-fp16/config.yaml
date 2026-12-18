@@ -1,0 +1,11 @@
+backend:
+  n_batch: 512
+  n_ctx: 3072
+  n_gpu_layers: 18
+  n_ubatch: 512
+format: Q8_0
+kind: score
+model: qwen2.5-7b
+rescore_mode: exact
+run_id: g3lab-exact-q8_0-on-fp16
+source_run: g3lab-gen-fp16

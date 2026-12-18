@@ -1,0 +1,28 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-18T09:55:35.960697+00:00",
+      "wall_seconds": 1946.0783940849997,
+      "git": {
+        "commit": "75b3413164ddf87a8630663e495847df11c86c17",
+        "dirty": true
+      },
+      "host": {
+        "hostname": "B110-22",
+        "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.14.7",
+        "gpu": "NVIDIA GeForce GTX 1660 SUPER, 6144 MiB, 591.86"
+      },
+      "episodes_written": 200,
+      "load_seconds": 17.682634320000943,
+      "backend": {
+        "llama_cpp_python": "0.3.37",
+        "n_ctx": 3072,
+        "n_batch": 512,
+        "n_ubatch": 512,
+        "n_gpu_layers": 18
+      },
+      "output_sha256": "63aac78bda4f8ab165cc7a2385cf1347baeee92e95740a73f79af1c230cc7726"
+    }
+  ]
+}
