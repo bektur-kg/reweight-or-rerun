@@ -4,7 +4,7 @@
 
 | criterion | met |
 |---|---|
-| G2: FP16 self-rescoring within tolerance in the study's mode (batched) | no |
+| G2: FP16 self-rescoring within tolerance in the study's mode (exact) | yes |
 | successes and failures in every format | yes |
 | Q8 and Q4 scoring runs exist | yes |
 | log-ratio spread figure | yes |
