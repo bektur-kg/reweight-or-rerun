@@ -18,3 +18,6 @@ runs/lab15-*/
 runs/*-smoke/
 analysis/out/dry15/
 analysis/out/lab15/
+
+# Run logs from the lab PC stay local; meta.json records each session and resume.
+/*.log
