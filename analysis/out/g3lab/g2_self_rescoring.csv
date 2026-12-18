@@ -1,0 +1,2 @@
+format,mode,episodes,max per-token |diff|,max episode |diff|,within 0.0001 / 0.01?
+FP16,exact,200,0.0,0.0,pass

@@ -1,0 +1,15 @@
+backend:
+  n_batch: 512
+  n_ctx: 3072
+  n_gpu_layers: 8
+  n_ubatch: 512
+format: FP16
+group: single_turn
+kind: generate
+max_tokens: 2048
+model: qwen2.5-7b
+n_episodes: 200
+run_id: g3lab-gen-fp16
+sampling_seed: 101
+split: dev
+temperature: 0.7

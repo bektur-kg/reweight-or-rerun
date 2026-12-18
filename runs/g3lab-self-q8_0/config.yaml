@@ -1,0 +1,12 @@
+backend:
+  n_batch: 512
+  n_ctx: 3072
+  n_gpu_layers: 18
+  n_ubatch: 512
+format: Q8_0
+kind: score
+max_episodes: 50
+model: qwen2.5-7b
+rescore_mode: batched
+run_id: g3lab-self-q8_0
+source_run: g3lab-gen-q8_0

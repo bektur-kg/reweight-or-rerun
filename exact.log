@@ -1,0 +1,73 @@
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-fp16: 200 done, 0 to go
+g3lab-gen-fp16: done -> runs/g3lab-gen-fp16
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-q8_0: 100 done, 0 to go
+g3lab-gen-q8_0: done -> runs/g3lab-gen-q8_0
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-q6_k: 100 done, 0 to go
+g3lab-gen-q6_k: done -> runs/g3lab-gen-q6_k
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-q4_k_s: 100 done, 0 to go
+g3lab-gen-q4_k_s: done -> runs/g3lab-gen-q4_k_s
+warning: uncommitted changes; meta.json will record dirty=true
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/bektur/reweight-or-rerun/src/ror/run.py", line 329, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/bektur/reweight-or-rerun/src/ror/run.py", line 323, in main
+    out = execute(cfg, smoke=args.smoke)
+  File "/home/bektur/reweight-or-rerun/src/ror/run.py", line 292, in execute
+    result = run_score(cfg, out_dir, limit=smoke, source_dir=source_dir)
+  File "/home/bektur/reweight-or-rerun/src/ror/run.py", line 255, in run_score
+    llm, entries, load_seconds = _load(cfg)
+                                 ~~~~~^^^^^
+  File "/home/bektur/reweight-or-rerun/src/ror/run.py", line 185, in _load
+    llm = backend.load(MANIFEST.parent / entries[0][1]["file"], **cfg["backend"])
+  File "/home/bektur/reweight-or-rerun/src/ror/backend.py", line 31, in load
+    return Llama(
+        model_path=str(path),
+    ...<5 lines>...
+        verbose=False,
+    )
+  File "/home/bektur/reweight-or-rerun/.venv/lib/python3.14/site-packages/llama_cpp/llama.py", line 415, in __init__
+    internals.LlamaContext(
+    ~~~~~~~~~~~~~~~~~~~~~~^
+        model=self._model,
+        ^^^^^^^^^^^^^^^^^^
+        params=self.context_params,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        verbose=self.verbose,
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/bektur/reweight-or-rerun/.venv/lib/python3.14/site-packages/llama_cpp/_internals.py", line 266, in __init__
+    raise ValueError("Failed to create llama_context")
+ValueError: Failed to create llama_context
+g3lab-exact-fp16-on-fp16: 0 done, 200 to go
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-fp16: 200 done, 0 to go
+g3lab-gen-fp16: done -> runs/g3lab-gen-fp16
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-q8_0: 100 done, 0 to go
+g3lab-gen-q8_0: done -> runs/g3lab-gen-q8_0
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-q6_k: 100 done, 0 to go
+g3lab-gen-q6_k: done -> runs/g3lab-gen-q6_k
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-gen-q4_k_s: 100 done, 0 to go
+g3lab-gen-q4_k_s: done -> runs/g3lab-gen-q4_k_s
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-exact-fp16-on-fp16: 0 done, 200 to go
+g3lab-exact-fp16-on-fp16: done -> runs/g3lab-exact-fp16-on-fp16
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-exact-q8_0-on-fp16: 0 done, 200 to go
+g3lab-exact-q8_0-on-fp16: done -> runs/g3lab-exact-q8_0-on-fp16
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-exact-q6_k-on-fp16: 0 done, 200 to go
+g3lab-exact-q6_k-on-fp16: done -> runs/g3lab-exact-q6_k-on-fp16
+warning: uncommitted changes; meta.json will record dirty=true
+g3lab-exact-q4_k_s-on-fp16: 0 done, 200 to go
+g3lab-exact-q4_k_s-on-fp16: done -> runs/g3lab-exact-q4_k_s-on-fp16

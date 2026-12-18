@@ -1,0 +1,15 @@
+backend:
+  n_batch: 512
+  n_ctx: 3072
+  n_gpu_layers: 18
+  n_ubatch: 512
+format: Q8_0
+group: single_turn
+kind: generate
+max_tokens: 2048
+model: qwen2.5-7b
+n_episodes: 100
+run_id: g3lab-gen-q8_0
+sampling_seed: 102
+split: dev
+temperature: 0.7
