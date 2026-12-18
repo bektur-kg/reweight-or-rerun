@@ -1,0 +1,44 @@
+{
+  "sessions": [
+    {
+      "started": "2026-12-18T05:24:23.418983+00:00",
+      "wall_seconds": 580.1625300189999,
+      "git": {
+        "commit": "48642ab313a68c029e6f5a346add1135b311817d",
+        "dirty": false
+      },
+      "host": {
+        "hostname": "B110-22",
+        "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.14.7",
+        "gpu": "NVIDIA GeForce GTX 1660 SUPER, 6144 MiB, 591.86"
+      },
+      "episodes_written": 200,
+      "load_seconds": 10.300025433999963,
+      "backend": {
+        "llama_cpp_python": "0.3.37",
+        "n_ctx": 3072,
+        "n_batch": 512,
+        "n_ubatch": 512,
+        "n_gpu_layers": 2147483647
+      },
+      "output_sha256": "68d95e5c515b3b098967c260a414faa08a7c4e39a99b18ea04eda03aa8ab57a5"
+    },
+    {
+      "started": "2026-12-18T05:49:31.785454+00:00",
+      "wall_seconds": 0.08161639200000081,
+      "git": {
+        "commit": "48642ab313a68c029e6f5a346add1135b311817d",
+        "dirty": false
+      },
+      "host": {
+        "hostname": "B110-22",
+        "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "python": "3.14.7",
+        "gpu": "NVIDIA GeForce GTX 1660 SUPER, 6144 MiB, 591.86"
+      },
+      "episodes_written": 0,
+      "output_sha256": "68d95e5c515b3b098967c260a414faa08a7c4e39a99b18ea04eda03aa8ab57a5"
+    }
+  ]
+}

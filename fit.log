@@ -1,0 +1,10 @@
+Q8_0: qwen2.5-7b-Q8_0.gguf
+    n_gpu_layers= -1: fits
+Q6_K: qwen2.5-7b-Q6_K.gguf
+    n_gpu_layers= -1: fits
+
+Paste into the gpu_layers: section of configs/labpc_7b.yaml (and _exact.yaml):
+
+gpu_layers:
+  Q8_0:    &Q8_0    {n_gpu_layers: -1}
+  Q6_K:    &Q6_K    {n_gpu_layers: -1}

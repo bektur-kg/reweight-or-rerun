@@ -1,0 +1,11 @@
+backend:
+  n_batch: 512
+  n_ctx: 3072
+  n_gpu_layers: -1
+  n_ubatch: 512
+format: Q4_K_S
+kind: score
+model: qwen2.5-7b
+rescore_mode: batched
+run_id: g3lab-score-q4_k_s-on-fp16
+source_run: g3lab-gen-fp16
